@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Oculto</title>
+<style>
+  :root {
+    --verde: #1f5f3f;
+    --verde-escuro: #143f2a;
+    --vermelho: #c0392b;
+    --creme: #fdf6ec;
+    --dourado: #d4a24c;
+    --texto: #2b2b2b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--verde-escuro);
+    background-image: radial-gradient(circle at 20% 10%, #2a7a52 0, transparent 40%),
+                      radial-gradient(circle at 80% 90%, #2a7a52 0, transparent 40%);
+    color: var(--texto);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 32px 16px;
+  }
+  .card {
+    background: var(--creme);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 18px;
+    padding: 28px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    border-top: 8px solid var(--vermelho);
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.8rem;
+    color: var(--verde);
+    text-align: center;
+  }
+  .sub {
+    text-align: center;
+    margin: 0 0 24px;
+    color: #666;
+    font-size: .95rem;
+  }
+  label { font-weight: 600; display: block; margin: 16px 0 6px; }
+  input[type=text], textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2d6c3;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--verde); }
+  textarea { min-height: 170px; resize: vertical; line-height: 1.5; }
+  .dica { font-size: .85rem; color: #777; margin-top: 6px; }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px 18px;
+    font-family: inherit;
+  }
+  .btn-principal {
+    width: 100%;
+    margin-top: 20px;
+    background: var(--vermelho);
+    color: #fff;
+  }
+  .btn-principal:hover { background: #a93226; }
+  .btn-sec { background: #e9e0d0; color: var(--texto); }
+  .erro { color: var(--vermelho); font-weight: 600; margin-top: 12px; min-height: 1.2em; }
+  .aviso {
+    background: #fff4d6;
+    border-left: 4px solid var(--dourado);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: .9rem;
+    margin: 16px 0;
+  }
+  .lista { list-style: none; padding: 0; margin: 0; }
+  .lista li {
+    background: #fff;
+    border: 1px solid #eadfcc;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .lista .nome { font-weight: 700; margin-bottom: 8px; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .acoes button, .acoes a {
+    flex: 1;
+    padding: 10px;
+    font-size: .9rem;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+  .btn-copiar { background: var(--verde); color: #fff; }
+  .btn-copiar.ok { background: #2e8b57; }
+  .btn-zap { background: #25d366; color: #fff; }
+  .oculto { display: none; }
+
+  /* Tela de revelação */
+  .revelar { text-align: center; }
+  .revelar .ola { font-size: 1.3rem; margin: 8px 0 20px; }
+  .presente {
+    font-size: 5rem;
+    margin: 10px 0;
+    cursor: pointer;
+    transition: transform .2s;
+    user-select: none;
+  }
+  .presente:hover { transform: scale(1.08) rotate(-4deg); }
+  .resultado {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--vermelho);
+    margin: 12px 0 6px;
+    animation: surgir .5s ease-out;
+  }
+  @keyframes surgir {
+    from { opacity: 0; transform: scale(.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .rodape { text-align: center; font-size: .85rem; color: #777; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- ===== TELA DO ORGANIZADOR ===== -->
+  <section id="telaHost">
+    <h1>🎁 Amigo Oculto</h1>
+    <p class="sub">Faça o sorteio e mande um link para cada pessoa</p>
+
+    <div id="formSorteio">
+      <label for="evento">Nome do evento (opcional)</label>
+      <input type="text" id="evento" placeholder="Ex.: Natal da Família 2026">
+
+      <label for="nomes">Participantes</label>
+      <textarea id="nomes" placeholder="Um nome por linha&#10;Ana&#10;Bruno&#10;Carla&#10;Diego"></textarea>
+      <div class="dica">Mínimo de 3 pessoas. Um nome por linha.</div>
+
+      <button class="btn-principal" id="btnSortear">Sortear 🎲</button>
+      <div class="erro" id="erro"></div>
+    </div>
+
+    <div id="resultadoHost" class="oculto">
+      <div class="aviso">
+        <strong>Sorteio feito!</strong> Envie a cada pessoa <em>apenas o link dela</em>.
+        Não abra os links você mesmo, senão vai descobrir quem tirou quem 😉
+      </div>
+      <ul class="lista" id="listaLinks"></ul>
+      <button class="btn-sec" id="btnNovo" style="width:100%;margin-top:8px">Fazer novo sorteio</button>
+    </div>
+  </section>
+
+  <!-- ===== TELA DO PARTICIPANTE ===== -->
+  <section id="telaRevelar" class="revelar oculto">
+    <h1 id="tituloEvento">🎁 Amigo Oculto</h1>
+    <p class="ola">Olá, <strong id="nomeParticipante"></strong>!</p>
+    <div id="antes">
+      <p>Toque no presente para descobrir quem você tirou:</p>
+      <div class="presente" id="presente">🎁</div>
+    </div>
+    <div id="depois" class="oculto">
+      <p>Você tirou:</p>
+      <div class="resultado" id="sorteado"></div>
+      <p>🤫 Guarde segredo!</p>
+    </div>
+  </section>
+
+  <p class="rodape" id="rodape"></p>
+</div>
+
+<script>
+  // ---------- Codificação do link ----------
+  // Os dados vão embaralhados na URL para que o nome sorteado não fique legível
+  // só de olhar o link. (Não é criptografia forte, só evita "espiar" sem querer.)
+  const CHAVE = "amigo-oculto-segredo";
+
+  function codificar(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    const k = new TextEncoder().encode(CHAVE);
+    for (let i = 0; i < bytes.length; i++) bytes[i] ^= k[i % k.length];
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodificar(txt) {
+    txt = txt.replace(/-/g, "+").replace(/_/g, "/");
+    while (txt.length % 4) txt += "=";
+    const bin = atob(txt);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const k = new TextEncoder().encode(CHAVE);
+    for (let i = 0; i < bytes.length; i++) bytes[i] ^= k[i % k.length];
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  // ---------- Sorteio ----------
+  // Algoritmo de Sattolo: gera um ciclo único, então ninguém tira a si mesmo
+  // e todo mundo dá e recebe exatamente um presente.
+  function aleatorio(max) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] % max;
+  }
+
+  function sortear(nomes) {
+    const ordem = nomes.slice();
+    for (let i = ordem.length - 1; i > 0; i--) {
+      const j = aleatorio(i); // j < i (é isso que garante o ciclo)
+      [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+    }
+    // cada pessoa tira a próxima do ciclo
+    return ordem.map((nome, i) => ({ de: nome, para: ordem[(i + 1) % ordem.length] }));
+  }
+
+  // ---------- Tela do organizador ----------
+  const $ = id => document.getElementById(id);
+
+  $("btnSortear").addEventListener("click", () => {
+    const erro = $("erro");
+    erro.textContent = "";
+
+    const nomes = $("nomes").value
+      .split("\n")
+      .map(n => n.trim())
+      .filter(n => n.length > 0);
+
+    if (nomes.length < 3) {
+      erro.textContent = "Coloque pelo menos 3 participantes.";
+      return;
+    }
+    const repetidos = nomes.filter((n, i) =>
+      nomes.findIndex(m => m.toLowerCase() === n.toLowerCase()) !== i);
+    if (repetidos.length) {
+      erro.textContent = "Nome repetido: " + repetidos[0] + ". Diferencie (ex.: Ana S. e Ana P.).";
+      return;
+    }
+
+    const evento = $("evento").value.trim();
+    const pares = sortear(nomes);
+    const base = location.href.split("#")[0];
+
+    // Mostra a lista na ordem que o organizador digitou
+    const lista = $("listaLinks");
+    lista.innerHTML = "";
+    nomes.forEach(nome => {
+      const par = pares.find(p => p.de === nome);
+      const link = base + "#" + codificar({ e: evento, d: par.de, p: par.para });
+      const msg = `Oi, ${nome}! 🎁 Aqui está o seu link do amigo oculto${evento ? " (" + evento + ")" : ""}: ${link}`;
+
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div class="nome"></div>
+        <div class="acoes">
+          <button class="btn-copiar">Copiar link</button>
+          <a class="btn-zap" target="_blank" rel="noopener">WhatsApp</a>
+        </div>`;
+      li.querySelector(".nome").textContent = nome;
+      li.querySelector(".btn-zap").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+
+      const btn = li.querySelector(".btn-copiar");
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(link);
+        } catch {
+          prompt("Copie o link abaixo:", link);
+          return;
+        }
+        btn.textContent = "Copiado ✓";
+        btn.classList.add("ok");
+        setTimeout(() => { btn.textContent = "Copiar link"; btn.classList.remove("ok"); }, 2000);
+      });
+      lista.appendChild(li);
+    });
+
+    $("formSorteio").classList.add("oculto");
+    $("resultadoHost").classList.remove("oculto");
+  });
+
+  $("btnNovo").addEventListener("click", () => {
+    if (!confirm("Fazer um novo sorteio? Os links anteriores continuam funcionando, então avise o pessoal para usar só os novos.")) return;
+    $("resultadoHost").classList.add("oculto");
+    $("formSorteio").classList.remove("oculto");
+  });
+
+  // ---------- Tela do participante ----------
+  function iniciar() {
+    const hash = location.hash.slice(1);
+    if (!hash) return; // sem link → tela do organizador
+
+    let dados;
+    try {
+      dados = decodificar(hash);
+      if (!dados.d || !dados.p) throw new Error();
+    } catch {
+      $("telaHost").classList.add("oculto");
+      $("telaRevelar").classList.remove("oculto");
+      $("telaRevelar").innerHTML = "<h1>🎁 Amigo Oculto</h1><p>Esse link parece estar incompleto. Peça ao organizador para enviar de novo.</p>";
+      return;
+    }
+
+    $("telaHost").classList.add("oculto");
+    $("telaRevelar").classList.remove("oculto");
+    if (dados.e) $("tituloEvento").textContent = "🎁 " + dados.e;
+    $("nomeParticipante").textContent = dados.d;
+    $("sorteado").textContent = dados.p;
+
+    $("presente").addEventListener("click", () => {
+      $("antes").classList.add("oculto");
+      $("depois").classList.remove("oculto");
+    });
+  }
+
+  iniciar();
+</script>
+</body>
+</html>
